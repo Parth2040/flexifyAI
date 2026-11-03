@@ -3,6 +3,7 @@
 # ✨ flexify ai
 
 **Picture yourself anywhere. Generated in seconds.**
+
 Flexify ai is an AI photo generator for realistic lifestyle photos. General image tools often change your face or need long, copied prompts. flexify ai is built for one job: place the real you into a premium scene while keeping your face recognisable.
 
 Upload one photo of yourself, pick a scene, and flexify ai creates a realistic photo of you in front of landmarks, supercars, yachts and private jets.
