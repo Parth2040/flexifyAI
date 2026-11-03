@@ -3,6 +3,7 @@
 # ✨ flexify ai
 
 **Picture yourself anywhere. Generated in seconds.**
+Flexify ai is an AI photo generator for realistic lifestyle photos. General image tools often change your face or need long, copied prompts. flexify ai is built for one job: place the real you into a premium scene while keeping your face recognisable.
 
 Upload one photo of yourself, pick a scene, and flexify ai creates a realistic photo of you in front of landmarks, supercars, yachts and private jets.
 
@@ -27,9 +28,6 @@ Upload one photo of yourself, pick a scene, and flexify ai creates a realistic p
 
 ---
 
-## 📖 About
-
-flexify ai is an AI photo generator for realistic lifestyle photos. General image tools often change your face or need long, copied prompts. flexify ai is built for one job: place the real you into a premium scene while keeping your face recognisable.
 
 **How it works**
 
@@ -81,31 +79,6 @@ flowchart LR
     P -- "signed webhook" --> API
 ```
 
-### Image generation flow
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant API as /api/generate
-    participant DB as MongoDB
-    participant AI as OpenAI
-
-    U->>API: Photo + scene + prompt
-    API->>API: Check session cookie
-    API->>DB: Deduct 10 credits (only if balance ≥ 10)
-    alt Not enough credits
-        API-->>U: Blurred preview + link to pricing
-    else Credits deducted
-        API->>AI: Generate image
-        alt Success
-            AI-->>API: Image
-            API-->>U: Show and download result
-        else Failure
-            API->>DB: Refund 10 credits
-            API-->>U: Error message
-        end
-    end
-```
 
 ### How the backend works
 
@@ -235,33 +208,4 @@ The app is deployed on **Vercel**:
 - GitHub: [@Parth2040](https://github.com/Parth2040)
 - LinkedIn: [Parth Patel](https://www.linkedin.com/in/path-patel/)
 
-<div align="center">
 
-⭐ If you like this project, give it a star on GitHub.
-
-</div>
-
-## 🙏 Acknowledgements
-
-- [Next.js](https://nextjs.org/) and [Vercel](https://vercel.com/)
-- [OpenAI](https://platform.openai.com/) for `gpt-image-1`
-- [Polar](https://polar.sh/) for payments
-- [MongoDB](https://www.mongodb.com/)
-- [Framer Motion](https://www.framer.com/motion/)
-
----
-
-## 👤 Author
-
-**Parth Patel**
-
-- GitHub: [@Parth2040](https://github.com/Parth2040)
-- LinkedIn: [Parth Patel](https://www.linkedin.com/in/path-patel/)
-- flexify ai on Instagram: [@_flexify_ai](https://www.instagram.com/_flexify_ai/)
-- Contact: [flexifyai321@gmail.com](mailto:flexifyai321@gmail.com)
-
-<div align="center">
-
-⭐ If you like this project, give it a star on GitHub.
-
-</div>
