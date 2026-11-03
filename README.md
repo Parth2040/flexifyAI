@@ -8,6 +8,8 @@ Flexify ai is an AI photo generator for realistic lifestyle photos. General imag
 
 Flexify, demo video. 
 
+https://github.com/user-attachments/assets/500fe659-b2d4-41e8-bbae-a429b18a6b6c
+
 Upload one photo of yourself, pick a scene, and flexify ai creates a realistic photo of you in front of landmarks, supercars, yachts and private jets.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
