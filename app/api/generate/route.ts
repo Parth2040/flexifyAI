@@ -9,7 +9,17 @@ import { CREDITS_PER_GENERATION } from "@/lib/polar";
 const MASTER_PROMPT =
   "Replace the person in Image 2 with the person from Image 1, keeping Image 2's setting and lighting. Preserve Image 1's face structure and identity exactly — no beautification or skin smoothing — but render them with a natural, genuine smile, regardless of their expression in Image 1. Do not copy the outfit from either image — dress the person in attire that fits the scene's luxury setting and mood. Match face lighting direction and color to the scene. Keep real skin texture (pores, natural shine) and slight phone-camera grain — no airbrushing, no studio look. Avoid: plastic skin, mismatched lighting, extra fingers, warped hands, glossy AI look, forced or unnatural smile.";
 
-// gpt-image-1 supports square, landscape (3:2) and portrait (2:3). Pick the one
+// OpenAI image models to try, in order. gpt-image-1 was shut down on 2026-10-23;
+// if the API key can't use a model, the next one is tried.
+const IMAGE_MODELS = [
+  "gpt-image-2.6-sunburst",
+  "gpt-image-2.6-flare",
+  "gpt-image-2.5-sunburst",
+  "gpt-image-2",
+  "gpt-image-1.5",
+];
+
+// GPT image models support square, landscape (3:2) and portrait (2:3). Pick the one
 // closest to the uploaded image so the result keeps roughly the same shape.
 function pickSize(width: number, height: number): string {
   if (!width || !height) return "1024x1024";
@@ -22,7 +32,7 @@ function pickSize(width: number, height: number): string {
 /**
  * POST /api/generate
  * Takes the user's uploaded photo + a text prompt and asks OpenAI's
- * `gpt-image-1` model to generate a new image based on them (the images "edits"
+ * `gpt-image-2.6-sunburst` model to generate a new image based on them (the images "edits"
  * endpoint accepts an input image). Returns the result as a base64 data URL.
  *
  * Expects multipart/form-data with fields:
@@ -89,38 +99,50 @@ export async function POST(request: Request) {
         .getAll("referenceImages")
         .filter((f): f is File => f instanceof File && f.size > 0);
 
-      const openaiForm = new FormData();
-      openaiForm.append("model", "gpt-image-1");
-      if (referenceImages.length > 0) {
-        // gpt-image-1 accepts multiple input images via `image[]`.
+      const callOpenAI = (model: string) => {
+        const openaiForm = new FormData();
+        openaiForm.append("model", model);
+        // Input images go in `image[]`: the user's photo first, then any references.
         openaiForm.append("image[]", image, image.name || "self.png");
         referenceImages.forEach((ref, i) =>
           openaiForm.append("image[]", ref, ref.name || `ref-${i}.png`)
         );
-      } else {
-        openaiForm.append("image", image, image.name || "upload.png");
-      }
-      openaiForm.append("prompt", prompt);
-      openaiForm.append("size", pickSize(width, height));
-      openaiForm.append("quality", "medium");
-      openaiForm.append("n", "1");
+        openaiForm.append("prompt", prompt);
+        openaiForm.append("size", pickSize(width, height));
+        openaiForm.append("quality", "medium");
+        openaiForm.append("n", "1");
 
-      const openaiRes = await fetch("https://api.openai.com/v1/images/edits", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}` },
-        body: openaiForm,
-      });
+        return fetch("https://api.openai.com/v1/images/edits", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}` },
+          body: openaiForm,
+        });
+      };
 
-      if (!openaiRes.ok) {
+      // Try each model until one is available to this API key.
+      let openaiRes: Response | null = null;
+      let message = "Image generation failed. Please try again.";
+      for (const model of IMAGE_MODELS) {
+        openaiRes = await callOpenAI(model);
+        if (openaiRes.ok) break;
+
         const detail = await openaiRes.text();
-        console.error("OpenAI image generation failed:", detail);
-        let message = "Image generation failed. Please try again.";
+        console.error(`OpenAI image generation failed (${model}):`, detail);
+        let code = "";
         try {
           const parsed = JSON.parse(detail);
           if (parsed?.error?.message) message = parsed.error.message;
+          code = parsed?.error?.code ?? "";
         } catch {
           /* keep default message */
         }
+        const modelUnavailable =
+          code === "model_not_found" ||
+          /does not exist|do not have access|must be verified/i.test(message);
+        if (!modelUnavailable) break;
+      }
+
+      if (!openaiRes?.ok) {
         throw new Error(message);
       }
 

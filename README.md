@@ -64,7 +64,7 @@ Upload one photo of yourself, pick a scene, and flexify ai creates a realistic p
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, Zustand |
 | **Backend** | Next.js API routes (Route Handlers), Node.js `crypto` |
 | **Database** | MongoDB (official `mongodb` driver) |
-| **AI** | OpenAI `gpt-image-1` (Images Edit API) |
+| **AI** | OpenAI `gpt-image-2.6-sunburst` (Images Edit API) |
 | **Auth** | Google OAuth 2.0, HMAC-signed session cookies |
 | **Payments** | Polar (one-time credit packs, webhooks), Telegram alerts |
 | **Analytics & Hosting** | PostHog, Google Analytics 4, Vercel |
@@ -78,7 +78,7 @@ flowchart LR
     U["User (browser)"] --> FE["Next.js frontend<br/>Landing · Login · Generate · Account"]
     FE --> API["Next.js API routes<br/>/api/auth · /api/generate<br/>/api/account · /api/payments"]
     API --> DB[("MongoDB<br/>users · credit_transactions<br/>processed_events · waitlist")]
-    API --> AI["OpenAI gpt-image-1"]
+    API --> AI["OpenAI gpt-image-2.6-sunburst"]
     API <--> G["Google OAuth"]
     API --> P["Polar checkout"]
     P -- "signed webhook" --> API
