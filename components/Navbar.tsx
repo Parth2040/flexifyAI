@@ -4,7 +4,15 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuthStore } from "@/store/authStore";
 import { useGetStarted } from "@/hooks/useGetStarted";
+import { useSession } from "@/hooks/useSession";
 import PrebookModal from "./PrebookModal";
+import Logo from "./Logo";
+
+const navLinks = [
+  { label: "Features", href: "/#features" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "FAQ", href: "/#faq" },
+];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -13,107 +21,94 @@ export default function Navbar() {
 
   const { prebookOpen, setPrebookOpen } = useAuthStore();
   const handleGetStarted = useGetStarted();
+  const { isLoggedIn, loading: sessionLoading } = useSession();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Lock body scroll when mobile menu open
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
 
-  const handleNavClick = useCallback(() => {
-    setMobileOpen(false);
-  }, []);
-
-  const navLinks = [
-    { label: "Features", href: "#features" },
-    { label: "Pricing", href: "#pricing" },
-    { label: "FAQ", href: "#faq" },
-  ];
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-            ? "bg-ink/80 backdrop-blur-xl border-b border-gold/10"
-            : "bg-transparent"
-          }`}
-        role="navigation"
-        aria-label="Main navigation"
+      <motion.header
+        className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-5"
+        initial={prefersReducedMotion ? {} : { y: -30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <a
-              href="#"
-              className="font-serif text-xl md:text-2xl font-semibold text-parchment tracking-tight hover:text-gold transition-colors"
-            >
-              flexify ai
-            </a>
+        <nav
+          className={`mx-auto max-w-5xl flex items-center justify-between gap-4 rounded-full border px-3 sm:px-4 py-2 transition-all duration-300 ${
+            scrolled
+              ? "bg-white/85 border-line shadow-[0_8px_30px_-12px_rgba(24,24,27,0.18)] backdrop-blur-xl"
+              : "bg-white/60 border-white/70 backdrop-blur-md"
+          }`}
+          role="navigation"
+          aria-label="Main navigation"
+        >
+          <Logo />
 
-            {/* Desktop nav */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="text-sm font-sans text-mist hover:text-parchment transition-colors duration-200"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-
-            {/* Right side */}
-            <div className="hidden md:flex items-center gap-4">
-              <button
-                onClick={handleGetStarted}
-                className="bg-gold hover:bg-[#e4bd78] text-ink rounded-xl font-sans font-bold text-xs uppercase tracking-wider transition-all shadow-[0_4px_16px_rgba(215,173,102,0.25)] hover:shadow-[0_6px_24px_rgba(215,173,102,0.35)] hover:-translate-y-px cursor-pointer text-center py-2.5 px-6"
+          {/* Desktop links */}
+          <div className="hidden md:flex items-center gap-9">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg/70 hover:text-accent transition-colors"
               >
-                Create
-              </button>
-            </div>
+                {link.label}
+              </a>
+            ))}
+          </div>
 
-            {/* Mobile hamburger */}
+          {/* Desktop actions */}
+          <div className="hidden md:flex items-center gap-5">
+            {!sessionLoading && (
+              <a
+                href={isLoggedIn ? "/account" : "/login"}
+                className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg/70 hover:text-accent transition-colors"
+              >
+                {isLoggedIn ? "Account" : "Log in"}
+              </a>
+            )}
             <button
-              className="md:hidden relative w-8 h-8 flex items-center justify-center"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
+              onClick={handleGetStarted}
+              className="btn-primary !px-6 !py-2.5 !text-[11px] uppercase !tracking-[0.14em]"
             >
-              <span
-                className={`absolute h-[2px] w-5 bg-parchment transition-all duration-300 ${mobileOpen ? "rotate-45" : "-translate-y-1.5"
-                  }`}
-              />
-              <span
-                className={`absolute h-[2px] w-5 bg-parchment transition-all duration-300 ${mobileOpen ? "opacity-0" : "opacity-100"
-                  }`}
-              />
-              <span
-                className={`absolute h-[2px] w-5 bg-parchment transition-all duration-300 ${mobileOpen ? "-rotate-45" : "translate-y-1.5"
-                  }`}
-              />
+              Get started
             </button>
           </div>
-        </div>
-      </nav>
+
+          {/* Mobile hamburger */}
+          <button
+            className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-black/5"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+          >
+            <span className={`absolute h-[2px] w-5 bg-fg transition-all duration-300 ${mobileOpen ? "rotate-45" : "-translate-y-1.5"}`} />
+            <span className={`absolute h-[2px] w-5 bg-fg transition-all duration-300 ${mobileOpen ? "opacity-0" : "opacity-100"}`} />
+            <span className={`absolute h-[2px] w-5 bg-fg transition-all duration-300 ${mobileOpen ? "-rotate-45" : "translate-y-1.5"}`} />
+          </button>
+        </nav>
+      </motion.header>
 
       {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="fixed inset-0 z-40 bg-ink/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 md:hidden"
+            className="fixed inset-0 z-40 bg-bg/95 backdrop-blur-xl flex flex-col items-center justify-center gap-7 md:hidden"
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -123,34 +118,39 @@ export default function Navbar() {
               <motion.a
                 key={link.href}
                 href={link.href}
-                className="font-serif text-3xl text-parchment hover:text-gold transition-colors"
-                onClick={handleNavClick}
-                initial={
-                  prefersReducedMotion ? {} : { opacity: 0, y: 20 }
-                }
+                className="text-3xl font-bold text-fg hover:text-accent transition-colors"
+                onClick={closeMenu}
+                initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.3 }}
+                transition={{ delay: i * 0.08, duration: 0.3 }}
               >
                 {link.label}
               </motion.a>
             ))}
-
-            <div className="flex flex-col items-center gap-4 mt-4 w-full px-6">
+            <div className="flex flex-col items-center gap-4 mt-4 w-full px-8">
+              {!sessionLoading && (
+                <a
+                  href={isLoggedIn ? "/account" : "/login"}
+                  onClick={closeMenu}
+                  className="text-base font-semibold text-muted hover:text-accent"
+                >
+                  {isLoggedIn ? "Account" : "Log in"}
+                </a>
+              )}
               <button
                 onClick={() => {
-                  handleNavClick();
+                  closeMenu();
                   handleGetStarted();
                 }}
-                className="w-full bg-gold hover:bg-[#e4bd78] text-ink rounded-xl font-sans font-bold text-sm transition-all py-3.5 px-6 cursor-pointer text-center shadow-[0_4px_16px_rgba(215,173,102,0.25)]"
+                className="btn-primary w-full uppercase tracking-[0.14em] text-sm"
               >
-                Create
+                Get started
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Prebook Modal */}
       {prebookOpen && (
         <PrebookModal isOpen={prebookOpen} onClose={() => setPrebookOpen(false)} />
       )}

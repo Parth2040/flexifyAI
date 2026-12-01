@@ -1,21 +1,47 @@
 @import "tailwindcss";
 
 /* ── Design Tokens ── */
+/* Light theme: off-white canvas, white cards, indigo accent, Inter type. */
 :root {
-  --ink: #131313;
-  --panel: #222222;
-  --gold: #D7AD66;
-  --parchment: #F3ECDD;
-  --rust: #B5563C;
-  --mist: #8B93A1;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --fg: #18181b;
+  --muted: #52525b;
+  --subtle: #a1a1aa;
+  --line: #e4e4e7;
+  --accent: #4f46e5;
+  --accent-2: #6366f1;
+  --accent-deep: #3730a3;
+  --accent-soft: #eef2ff;
 
-  --font-fraunces: var(--font-fraunces-var);
-  --font-manrope: var(--font-manrope-var);
-  --font-plex-mono: var(--font-plex-mono-var);
+  /* Legacy names used across older pages (blog, legal, login), aliased to the
+     light palette so every page shares one look. */
+  --ink: var(--bg);
+  --panel: var(--card);
+  --gold: var(--accent);
+  --parchment: var(--fg);
+  --rust: #e11d48;
+  --mist: var(--muted);
+
+  --font-inter: var(--font-inter-var);
+  --font-fraunces: var(--font-inter-var);
+  --font-manrope: var(--font-inter-var);
+  --font-plex-mono: var(--font-inter-var);
 }
 
 /* ── Tailwind v4 Theme ── */
 @theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+
   --color-ink: var(--ink);
   --color-panel: var(--panel);
   --color-gold: var(--gold);
@@ -23,14 +49,16 @@
   --color-rust: var(--rust);
   --color-mist: var(--mist);
 
-  --font-sans: var(--font-manrope);
-  --font-serif: var(--font-fraunces);
-  --font-mono: var(--font-plex-mono);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-inter);
+  --font-mono: var(--font-inter);
 
   --animate-fade-in: fade-in 0.6s ease-out forwards;
   --animate-slide-up: slide-up 0.6s ease-out forwards;
   --animate-fade-slide-up: fade-slide-up 0.7s ease-out forwards;
-  --animate-pulse-gold: pulse-gold 2s ease-in-out infinite;
+  --animate-pulse-gold: pulse-glow 2.4s ease-in-out infinite;
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+  --animate-drift: drift 9s ease-in-out infinite;
 }
 
 @keyframes fade-in {
@@ -48,9 +76,22 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse-gold {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(215, 173, 102, 0.3); }
-  50% { box-shadow: 0 0 20px 4px rgba(215, 173, 102, 0.15); }
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 10px 30px -8px rgba(79, 70, 229, 0.45); }
+  50% { box-shadow: 0 14px 44px -6px rgba(79, 70, 229, 0.65); }
+}
+
+/* Infinite horizontal scroll: the track holds the items twice. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Slow wander for background particles. */
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(6px, -8px, 0); }
+  66% { transform: translate3d(-4px, 5px, 0); }
 }
 
 /* ── Base Styles ── */
@@ -59,9 +100,9 @@ html {
 }
 
 body {
-  background-color: var(--ink);
-  color: var(--parchment);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -69,27 +110,52 @@ body {
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--ink);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--gold);
-  border-radius: 3px;
+  background: #d4d4d8;
+  border-radius: 4px;
 }
 
 /* ── Focus States ── */
 *:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 /* ── Selection ── */
 ::selection {
-  background: rgba(215, 173, 102, 0.3);
-  color: var(--parchment);
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--fg);
+}
+
+/* ── Eyebrow label ── */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ── Gradient text ── */
+.text-gradient {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent) 55%, var(--accent-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Frosted glass panel ── */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 60px -20px rgba(24, 24, 27, 0.25);
 }
 
 /* ── Boarding Pass Card ── */
@@ -150,32 +216,58 @@ body {
   opacity: 0.5;
 }
 
-/* ── Gold CTA Button ── */
+/* ── Primary CTA: indigo gradient pill ── */
+.btn-primary,
 .btn-gold {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 32px;
-  background: var(--gold);
-  color: var(--ink);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  gap: 0.5rem;
+  padding: 14px 34px;
+  background: linear-gradient(90deg, #818cf8 0%, var(--accent-2) 30%, var(--accent) 65%, var(--accent-deep) 100%);
+  color: #fff;
   font-weight: 700;
   font-size: 0.95rem;
-  border-radius: 8px;
+  letter-spacing: 0.02em;
+  border-radius: 9999px;
   border: none;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 0.01em;
+  box-shadow: 0 10px 30px -8px rgba(79, 70, 229, 0.5);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
 }
 
+.btn-primary:hover,
 .btn-gold:hover {
-  background: #e4bd78;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(215, 173, 102, 0.25);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 40px -8px rgba(79, 70, 229, 0.6);
 }
 
+.btn-primary:active,
 .btn-gold:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── Secondary: outlined pill ── */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 9999px;
+  border: 1.5px solid #c7d2fe;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-outline:hover {
+  border-color: var(--accent-2);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
 }
 
 /* ── Ghost Button ── */
@@ -185,8 +277,7 @@ body {
   justify-content: center;
   padding: 10px 20px;
   background: transparent;
-  color: var(--parchment);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  color: var(--fg);
   font-weight: 500;
   font-size: 0.9rem;
   border: none;
@@ -195,7 +286,7 @@ body {
 }
 
 .btn-ghost:hover {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 /* ── Section Utilities ── */
@@ -222,4 +313,39 @@ body {
   html {
     scroll-behavior: auto;
   }
+
+  .animate-marquee {
+    animation: none !important;
+  }
+}
+
+/* ── Legal pages (Privacy, Terms, Refund) ── */
+.legal-prose h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--parchment);
+  margin: 2.5rem 0 0.75rem;
+}
+.legal-prose p,
+.legal-prose li {
+  color: var(--mist);
+  line-height: 1.75;
+}
+.legal-prose p + p {
+  margin-top: 0.75rem;
+}
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.legal-prose strong {
+  color: var(--parchment);
+  font-weight: 600;
+}
+.legal-prose a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

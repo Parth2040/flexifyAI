@@ -1,325 +1,90 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
-import SectionEyebrow from "./SectionEyebrow";
+import Image from "next/image";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useGetStarted } from "@/hooks/useGetStarted";
+
+// Real scenes from the generator's library (public/references), high-res.
+const FIRST = [
+  "/references/ref-11.jpeg",
+  "/references/ref-10.jpg",
+  "/references/ref-12.jpeg",
+  "/references/ref-14.jpeg",
+  "/references/ref-8.png",
+  "/references/ref-18.jpeg",
+];
+
+const MORE = [
+  "/references/ref-1.jpg",
+  "/references/ref-16.jpeg",
+  "/references/ref-13.jpeg",
+  "/references/ref-15.jpeg",
+  "/references/ref-17.jpeg",
+  "/references/ref-3.webp",
+];
 
 export default function InspirationGallery() {
   const [showAll, setShowAll] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const handleGetStarted = useGetStarted();
+  const images = showAll ? [...FIRST, ...MORE] : FIRST;
 
   return (
-    <section className="section-padding">
-      <div className="max-w-7xl mx-auto">
-        <SectionEyebrow text="Inspiration Gallery" />
+    <section className="min-h-[100svh] flex flex-col justify-center py-16 sm:py-20">
+      <div className="max-w-6xl w-full mx-auto px-5 border-t border-line" />
 
+      <div className="text-center px-5 pt-14 sm:pt-16">
+        <p className="eyebrow text-accent mb-3">Inspiration gallery</p>
         <motion.h2
-          className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-parchment mb-4"
-          initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6 }}
+          className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-fg leading-[1.05]"
+          initial={prefersReducedMotion ? {} : { opacity: 0, y: 24, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-          Out of ideas? Start here.
+          Out of ideas? <span className="text-gradient">Start here.</span>
         </motion.h2>
+        <p className="mt-4 text-base text-muted">Ready-made scenes, or bring your own</p>
+      </div>
 
-        <motion.p
-          className="text-mist text-base md:text-lg max-w-2xl mb-12 leading-relaxed"
-          initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
-          250+ ready-made scenes, organized by vibe — jet-setter, landmark
-          hopper, supercar owner, yacht life. Pick one, drop in your photo, done.
-        </motion.p>
-
-        {/* ── Visual Animated Image Gallery (Symmetric 5-column layout) ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 mb-16 items-end">
-
-          {/* Left-1 (Coming from left) */}
-          <motion.div
-            initial={prefersReducedMotion ? {} : { opacity: 0, x: -100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-          >
-            <img
-              src="/inspirations/left-1.jpg"
-              alt="Inspiration layout"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </motion.div>
-
-          {/* Left-2 (Coming from left with small delay) */}
-          <motion.div
-            initial={prefersReducedMotion ? {} : { opacity: 0, x: -100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-          >
-            <img
-              src="/inspirations/left-2.jpg"
-              alt="Inspiration layout"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </motion.div>
-
-          {/* Center (Coming from bottom to center - featured slightly taller) */}
-          <motion.div
-            initial={prefersReducedMotion ? {} : { opacity: 0, y: 120 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4.4] overflow-hidden rounded-2xl border border-gold/25 bg-neutral-900/40 shadow-2xl shadow-gold/5 group cursor-pointer z-10 sm:col-span-1 col-span-2"
-          >
-            <img
-              src="/inspirations/center.jpg"
-              alt="Inspiration layout center"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <span className="font-mono text-[10px] text-gold uppercase tracking-widest font-semibold">
-                Explore Vibe
+      {/* Full-width grid: 6 across on desktop, 3 on tablet, 2 on phones */}
+      <div className="mt-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-4">
+        <AnimatePresence initial={false}>
+          {images.map((src, i) => (
+            <motion.a
+              key={src}
+              href="/generate"
+              onClick={handleGetStarted}
+              aria-label="Use this scene"
+              className="group relative block aspect-[3/4] sm:aspect-[9/14] lg:aspect-[3/5] rounded-2xl overflow-hidden bg-line shadow-[0_18px_40px_-24px_rgba(24,24,27,0.45)]"
+              initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.85, y: 40 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.7, delay: (i % 6) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={prefersReducedMotion ? {} : { y: -8 }}
+            >
+              <Image
+                src={src}
+                alt="Example scene"
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              <span className="absolute inset-x-3 bottom-3 rounded-full bg-white/90 py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-accent opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+                Use this scene
               </span>
-            </div>
-          </motion.div>
+            </motion.a>
+          ))}
+        </AnimatePresence>
+      </div>
 
-          {/* Right-1 (Coming from right with small delay) */}
-          <motion.div
-            initial={prefersReducedMotion ? {} : { opacity: 0, x: 100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-          >
-            <img
-              src="/inspirations/right-1.jpg"
-              alt="Inspiration layout"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </motion.div>
-
-          {/* Right-2 (Coming from right) */}
-          <motion.div
-            initial={prefersReducedMotion ? {} : { opacity: 0, x: 100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-          >
-            <img
-              src="/inspirations/right-2.jpg"
-              alt="Inspiration layout"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </motion.div>
-
-          <AnimatePresence>
-            {showAll && (
-              <>
-                {/* New-1 */}
-                <motion.div
-                  key="new-1"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-1.jpg"
-                    alt="Inspiration layout new 1"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-2 */}
-                <motion.div
-                  key="new-2"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-2.jpg"
-                    alt="Inspiration layout new 2"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-3 */}
-                <motion.div
-                  key="new-3"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 30 }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4.4] overflow-hidden rounded-2xl border border-gold/25 bg-neutral-900/40 shadow-2xl shadow-gold/5 group cursor-pointer z-10 sm:col-span-1 col-span-2"
-                >
-                  <img
-                    src="/inspirations/new-3.jpg"
-                    alt="Inspiration layout new center"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <span className="font-mono text-[10px] text-gold uppercase tracking-widest font-semibold">
-                      Explore Vibe
-                    </span>
-                  </div>
-                </motion.div>
-
-                {/* New-4 */}
-                <motion.div
-                  key="new-4"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-4.jpg"
-                    alt="Inspiration layout new 4"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-5 */}
-                <motion.div
-                  key="new-5"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-5.jpg"
-                    alt="Inspiration layout new 5"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-6 */}
-                <motion.div
-                  key="new-6"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-6.png"
-                    alt="Inspiration layout new 6"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-7 */}
-                <motion.div
-                  key="new-7"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-7.png"
-                    alt="Inspiration layout new 7"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-8 */}
-                <motion.div
-                  key="new-8"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 30 }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4.4] overflow-hidden rounded-2xl border border-gold/25 bg-neutral-900/40 shadow-2xl shadow-gold/5 group cursor-pointer z-10 sm:col-span-1 col-span-2"
-                >
-                  <img
-                    src="/inspirations/new-8.png"
-                    alt="Inspiration layout new center 2"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <span className="font-mono text-[10px] text-gold uppercase tracking-widest font-semibold">
-                      Explore Vibe
-                    </span>
-                  </div>
-                </motion.div>
-
-                {/* New-9 */}
-                <motion.div
-                  key="new-9"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-9.png"
-                    alt="Inspiration layout new 9"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-
-                {/* New-10 */}
-                <motion.div
-                  key="new-10"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/15 bg-neutral-900/40 shadow-xl group cursor-pointer"
-                >
-                  <img
-                    src="/inspirations/new-10.png"
-                    alt="Inspiration layout new 10"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Footer note */}
-        <motion.p
-          className="font-mono text-xs text-mist/60 text-center mb-8"
-          initial={prefersReducedMotion ? {} : { opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          250+ inspirations &middot; updated every week
-        </motion.p>
-
-        {/* CTA */}
-        <motion.div
-          className="text-center"
-          initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6 }}
-        >
-          <button
-            onClick={() => setShowAll(!showAll)}
-            className="btn-gold cursor-pointer"
-          >
-            {showAll ? "Show less" : "Browse inspirations"}
-          </button>
-        </motion.div>
+      <div className="mt-10 flex flex-col items-center gap-3 px-5">
+        <button onClick={() => setShowAll((v) => !v)} className="btn-primary !px-12 !py-4">
+          {showAll ? "Show less" : "Browse inspirations"}
+        </button>
+        <p className="text-sm text-muted">New scenes added regularly &middot; or upload your own</p>
       </div>
     </section>
   );

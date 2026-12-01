@@ -1,9 +1,19 @@
 "use client";
 
+import Logo from "./Logo";
+
 const navLinks = [
-  { label: "Blog", href: "/blog" },
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#how-it-works" },
   { label: "Pricing", href: "/#pricing" },
   { label: "FAQ", href: "/#faq" },
+  { label: "Blog", href: "/blog" },
+];
+
+const legalLinks = [
+  { label: "Privacy policy", href: "/privacy" },
+  { label: "Terms of service", href: "/terms" },
+  { label: "Refund policy", href: "/refund" },
 ];
 
 const socialIcons = [
@@ -42,48 +52,15 @@ const socialIcons = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gold/10 bg-panel/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-          {/* Logo & tagline */}
-          <div>
-            <a
-              href="/"
-              className="font-serif text-xl font-semibold text-parchment hover:text-gold transition-colors"
-            >
-              flexify ai
-            </a>
-            <p className="text-sm text-mist mt-3 leading-relaxed max-w-xs">
-              Your ticket to anywhere, without leaving home. Ultra-realistic AI
-              image generation in 4K.
+    <footer className="border-t border-line bg-bg">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10">
+          <div className="max-w-xs">
+            <Logo />
+            <p className="text-sm text-muted mt-4 leading-relaxed">
+              Realistic AI photos of you in any scene, from a single selfie.
             </p>
-          </div>
-
-          {/* Nav links */}
-          <div>
-            <h4 className="font-mono text-xs text-mist uppercase tracking-wider mb-4">
-              Navigation
-            </h4>
-            <ul className="space-y-2.5">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-mist hover:text-gold transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Social & legal */}
-          <div>
-            <h4 className="font-mono text-xs text-mist uppercase tracking-wider mb-4">
-              Connect
-            </h4>
-            <div className="flex gap-3 mb-6">
+            <div className="flex gap-2 mt-5">
               {socialIcons.map((social) => (
                 <a
                   key={social.label}
@@ -91,15 +68,15 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center text-mist hover:text-gold hover:bg-gold/20 transition-all"
+                  className="w-9 h-9 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-accent hover:border-accent-2 transition-colors"
                 >
                   <svg
-                    width="18"
-                    height="18"
+                    width="16"
+                    height="16"
                     viewBox="0 0 24 24"
                     fill={social.filled ? "currentColor" : "none"}
                     stroke={social.filled ? "none" : "currentColor"}
-                    strokeWidth="1.5"
+                    strokeWidth="1.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
@@ -110,41 +87,41 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+          </div>
 
-            <div className="mb-6">
-              <h4 className="font-mono text-xs text-mist uppercase tracking-wider mb-2">
-                Support
-              </h4>
-              <a
-                href="mailto:flexifyai321@gmail.com"
-                className="text-sm text-mist hover:text-gold transition-colors break-all"
-              >
-                flexifyai321@gmail.com
-              </a>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 text-sm">
+            <div>
+              <p className="eyebrow text-fg/60 mb-4">Product</p>
+              <ul className="space-y-2.5">
+                {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="text-muted hover:text-accent transition-colors">{link.label}</a>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            <div className="space-y-1.5">
-              <a
-                href="#"
-                className="block text-xs text-mist/60 hover:text-gold transition-colors"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="#"
-                className="block text-xs text-mist/60 hover:text-gold transition-colors"
-              >
-                Terms of Service
+            <div>
+              <p className="eyebrow text-fg/60 mb-4">Legal</p>
+              <ul className="space-y-2.5">
+                {legalLinks.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="text-muted hover:text-accent transition-colors">{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <p className="eyebrow text-fg/60 mb-4">Support</p>
+              <a href="mailto:flexifyai321@gmail.com" className="text-muted hover:text-accent transition-colors break-all">
+                flexifyai321@gmail.com
               </a>
             </div>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-12 pt-6 border-t border-gold/5">
-          <p className="font-mono text-xs text-mist/40 text-center">
-            &copy; {new Date().getFullYear()} flexify ai. All rights reserved.
-          </p>
+        <div className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row justify-between gap-2 text-xs text-subtle">
+          <p>&copy; {new Date().getFullYear()}{" "}flexify ai. All rights reserved.</p>
+          <p>Payments secured by Polar</p>
         </div>
       </div>
     </footer>
