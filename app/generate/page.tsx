@@ -335,6 +335,13 @@ export default function GeneratePage() {
             <CoinIcon className="w-3.5 h-3.5" />
             <span>{(tokens ?? 0).toLocaleString()} credits</span>
           </button>
+          <button
+            onClick={() => router.push("/account#images")}
+            className="text-xs font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+          >
+            My images
+          </button>
+          <span className="text-neutral-800 hidden sm:inline">|</span>
           <button onClick={handleBackHome} className="text-xs font-medium text-neutral-400 hover:text-white transition-colors hidden sm:inline">
             Home
           </button>
@@ -423,7 +430,7 @@ export default function GeneratePage() {
                     </button>
                     <a
                       href={resultUrl}
-                      download="flexify-generated.png"
+                      download="flexify-generated.jpg"
                       className="flex-1 py-3.5 bg-[#e2a85c] hover:bg-[#d4994f] text-black rounded-2xl font-sans text-sm font-bold transition-all cursor-pointer text-center shadow-[0_4px_20px_rgba(226,168,92,0.25)] flex items-center justify-center"
                     >
                       Download

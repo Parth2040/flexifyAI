@@ -2,6 +2,37 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { spendTokens, addTokens, getUserTokens } from "@/lib/models/user";
 import { CREDITS_PER_GENERATION } from "@/lib/polar";
+import { saveGeneration } from "@/lib/models/generation";
+import sharp from "sharp";
+
+/**
+ * Turn OpenAI's result into compact bytes for storage. The PNG it returns is
+ * ~2–3 MB; a quality-90 JPEG looks the same at roughly a tenth of the size.
+ * Falls back to the original bytes if conversion fails.
+ */
+async function toStorableImage(result: {
+  b64_json?: string;
+  url?: string;
+}): Promise<{ data: Buffer; contentType: string }> {
+  let original: Buffer;
+  if (result.b64_json) {
+    original = Buffer.from(result.b64_json, "base64");
+  } else if (result.url) {
+    const res = await fetch(result.url);
+    if (!res.ok) throw new Error(`Could not download generated image (${res.status})`);
+    original = Buffer.from(await res.arrayBuffer());
+  } else {
+    throw new Error("No image data to save");
+  }
+
+  try {
+    const jpeg = await sharp(original).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    return { data: jpeg, contentType: "image/jpeg" };
+  } catch (err) {
+    console.warn("JPEG conversion failed, storing original:", (err as Error).message);
+    return { data: original, contentType: "image/png" };
+  }
+}
 
 // Sent with every generation regardless of what the user types. The user's own
 // prompt (if any) is appended after it. Image 1 = the user's uploaded photo
@@ -156,7 +187,26 @@ export async function POST(request: Request) {
 
       if (!imageData) throw new Error("No image was returned. Please try again.");
 
-      return NextResponse.json({ image: imageData, unlocked: true, tokens: newBalance });
+      // Save it to the user's history so it survives a refresh. The user has
+      // already paid, so if saving fails we still return the image itself.
+      try {
+        const { data: bytes, contentType } = await toStorableImage(result ?? {});
+        const saved = await saveGeneration({
+          userId: session.id,
+          prompt: userPrompt,
+          image: bytes,
+          contentType,
+        });
+        return NextResponse.json({
+          image: saved.imageUrl,
+          generation: saved,
+          unlocked: true,
+          tokens: newBalance,
+        });
+      } catch (saveError) {
+        console.error("Failed to save generated image:", saveError);
+        return NextResponse.json({ image: imageData, unlocked: true, tokens: newBalance });
+      }
     } catch (genError) {
       // Refund the credits since the generation didn't succeed.
       const tokens = await addTokens(session.id, CREDITS_PER_GENERATION, "refund");
