@@ -5,23 +5,25 @@ import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useGetStarted } from "@/hooks/useGetStarted";
 
-// Real scenes from the generator's library (public/references), high-res.
+// Example scenes live in public/gallery with fixed names. Don't point these at
+// public/references: the prebuild script (scripts/gen-references.mjs) deletes and
+// renumbers that folder from ref_img/ on every deploy, so names there change.
 const FIRST = [
-  "/references/ref-11.jpeg",
-  "/references/ref-10.jpg",
-  "/references/ref-12.jpeg",
-  "/references/ref-14.jpeg",
-  "/references/ref-8.png",
-  "/references/ref-18.jpeg",
+  "/gallery/jet-stairs.jpg",
+  "/gallery/city-coffee.jpg",
+  "/gallery/helicopter-pad.jpg",
+  "/gallery/maserati.jpg",
+  "/gallery/lamborghini-night.jpg",
+  "/gallery/jet-door.jpg",
 ];
 
 const MORE = [
-  "/references/ref-1.jpg",
-  "/references/ref-16.jpeg",
-  "/references/ref-13.jpeg",
-  "/references/ref-15.jpeg",
-  "/references/ref-17.jpeg",
-  "/references/ref-3.webp",
+  "/gallery/bmw-sunset.jpg",
+  "/gallery/supercar-linen.jpg",
+  "/gallery/yacht-deck.jpg",
+  "/gallery/helicopter-canyon.jpg",
+  "/gallery/yacht-marina.jpg",
+  "/gallery/bentley.jpg",
 ];
 
 export default function InspirationGallery() {
