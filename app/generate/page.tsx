@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession } from "@/hooks/useSession";
 import CoinIcon from "@/components/CoinIcon";
+import ExitOfferModal from "@/components/ExitOfferModal";
 import { REFERENCE_IMAGES } from "@/lib/references";
 
 type GenerationState = "idle" | "loading" | "result" | "error";
@@ -309,6 +310,7 @@ export default function GeneratePage() {
 
   return (
     <div className="min-h-screen bg-[#0d0d0d] text-white flex flex-col justify-between overflow-x-hidden relative">
+      <ExitOfferModal />
       {/* Ambient glow */}
       <div
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] blur-[140px] opacity-60"

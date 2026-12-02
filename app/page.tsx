@@ -7,6 +7,7 @@ import Pricing from "@/components/Pricing";
 import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import FloatingCards, { Particles } from "@/components/FloatingCards";
+import ExitOfferModal from "@/components/ExitOfferModal";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
       <div className="relative z-10">
         <Footer />
       </div>
+      <ExitOfferModal />
     </>
   );
 }

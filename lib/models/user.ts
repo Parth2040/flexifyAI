@@ -303,6 +303,21 @@ export async function getUserTransactions(
   return col.find({ userId: _id }).sort({ createdAt: -1 }).limit(limit).toArray();
 }
 
+/**
+ * True if the user has ever paid for a credit pack. Paid credits are recorded
+ * with a "plan:<id>" reason (refunds use "refund"), so any such entry counts.
+ */
+export async function hasPurchasedPlan(userId: string): Promise<boolean> {
+  const _id = toObjectId(userId);
+  if (!_id) return false;
+  const col = await getTransactionsCollection();
+  const found = await col.findOne(
+    { userId: _id, type: "purchase", reason: { $regex: "^plan:" } },
+    { projection: { _id: 1 } }
+  );
+  return !!found;
+}
+
 // ── Webhook idempotency ─────────────────────────────────────────────────────
 
 const EVENTS_COLLECTION = "processed_events";

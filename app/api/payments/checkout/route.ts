@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getSession } from "@/lib/session";
-import { createCheckout, getPlanById } from "@/lib/polar";
+import { createCheckout, getPlanById, STARTER_OFFER_PLAN_ID } from "@/lib/polar";
+import { hasPurchasedPlan } from "@/lib/models/user";
 import { getOrigin } from "@/lib/url";
 
 /**
@@ -28,6 +29,22 @@ export async function POST(request: NextRequest) {
     const plan = planId ? getPlanById(planId) : undefined;
     if (!plan) {
       return NextResponse.json({ error: "Unknown plan." }, { status: 400 });
+    }
+
+    // The $2 Starter offer is only for accounts that have never bought a pack.
+    if (plan.id === STARTER_OFFER_PLAN_ID) {
+      if (!plan.productId) {
+        return NextResponse.json(
+          { error: "This offer isn't available right now.", offerUnavailable: true },
+          { status: 503 }
+        );
+      }
+      if (await hasPurchasedPlan(user.id)) {
+        return NextResponse.json(
+          { error: "This offer is only for your first purchase.", offerUnavailable: true },
+          { status: 403 }
+        );
+      }
     }
 
     const origin = getOrigin(request);

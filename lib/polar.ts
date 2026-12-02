@@ -32,6 +32,9 @@ export interface PolarPlan {
   productId: string | undefined;
 }
 
+/** Plan id of the discounted exit-intent Starter pack. */
+export const STARTER_OFFER_PLAN_ID = "starter-offer";
+
 export const PLANS: PolarPlan[] = [
   {
     id: "starter",
@@ -50,6 +53,15 @@ export const PLANS: PolarPlan[] = [
     name: "Elite — 6,000 Credits",
     tokens: 6000,
     productId: process.env.POLAR_PRODUCT_ELITE,
+  },
+  {
+    // Exit-intent offer: the Starter pack for $2 instead of $4. Only for users
+    // who have never bought a pack (enforced in /api/payments/checkout).
+    // Create a separate $2 one-time product in Polar and set its id here.
+    id: STARTER_OFFER_PLAN_ID,
+    name: "Starter offer — 100 Credits",
+    tokens: 100,
+    productId: process.env.POLAR_PRODUCT_STARTER_OFFER,
   },
 ];
 
